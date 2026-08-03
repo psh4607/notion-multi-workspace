@@ -10,7 +10,16 @@ Create a public integration in Notion and configure this redirect URI after choo
 https://notion-multi-workspace.<your-subdomain>.workers.dev/oauth/notion/callback
 ```
 
-Keep its OAuth client ID and secret for the Worker setup. End users never receive them. Enable only content-read capability unless your fork adds operations that require more access.
+Keep its OAuth client ID and secret for the Worker setup. End users never receive them. Version 0.3.0's full operation allowlist needs these Notion connection capabilities:
+
+- Read content
+- Update content
+- Insert content
+- Read comments
+- Insert comments
+- User information without email addresses
+
+Do not enable email-address access. If your fork removes operations, remove the corresponding capabilities as well. Changing capabilities on a public integration requires existing users to re-authorize and may require updating your listing, privacy disclosures, and Notion review before deployment.
 
 ## 2. Create Cloudflare storage
 

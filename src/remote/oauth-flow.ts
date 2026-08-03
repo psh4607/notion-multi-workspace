@@ -68,7 +68,8 @@ function consentPage(request: Request, client: ClientInfo | null, csrf: string) 
     `<title>Connect Notion</title>
     <main style="max-width:36rem;margin:5rem auto;font:16px system-ui;line-height:1.5;padding:0 1rem">
       <h1>Connect Notion Multi Workspace</h1>
-      <p><strong>${clientName}</strong> wants to use this read-only Notion connector.</p>
+      <p><strong>${clientName}</strong> wants to use this Notion connector.</p>
+      <p>It can read content and perform only the write actions you explicitly request in Codex.</p>
       <p>You will choose the first Notion workspace next. More workspaces can be attached later without adding more MCP tools.</p>
       <form method="post" action="/authorize?${escapeHtml(url.searchParams.toString())}">
         <input type="hidden" name="csrf_token" value="${escapeHtml(csrf)}">

@@ -3,7 +3,14 @@ import { z } from "zod";
 
 import { ConnectionService } from "./connection-service.js";
 import { D1ConnectionRepository } from "./d1-connection-repository.js";
-import { fetchNotionPage, searchNotion } from "./notion-api.js";
+import {
+  executeNotionMutation,
+  executeNotionQuery,
+  fetchNotionPage,
+  MUTATION_OPERATIONS,
+  QUERY_OPERATIONS,
+  searchNotion,
+} from "./notion-api.js";
 import type { RemoteEnv } from "./runtime-env.js";
 import { AesGcmTokenVault } from "./token-vault.js";
 
@@ -12,6 +19,8 @@ export const NOTION_TOOL_NAMES = [
   "notion_connect_workspace",
   "notion_search",
   "notion_fetch",
+  "notion_query",
+  "notion_mutate",
 ] as const;
 
 function text(value: unknown) {
@@ -56,7 +65,7 @@ export function createNotionMcpServer(
 ) {
   const server = new McpServer({
     name: "Notion Multi Workspace",
-    version: "0.2.1",
+    version: "0.3.0",
   });
   const connections = createConnectionService(env);
 
@@ -147,6 +156,60 @@ export function createNotionMcpServer(
       return text({
         connectionId,
         item: await fetchNotionPage(accessToken, pageId),
+      });
+    },
+  );
+
+  server.registerTool(
+    NOTION_TOOL_NAMES[4],
+    {
+      description:
+        `Run one read-only Notion API operation against one explicit workspace connection. Supported operations: ${QUERY_OPERATIONS.join(", ")}. Pass endpoint parameters in the parameters object.`,
+      inputSchema: z.object({
+        connectionId: z.string().min(1),
+        operation: z.enum(QUERY_OPERATIONS),
+        parameters: z.record(z.string(), z.unknown()).default({}),
+      }),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async ({ connectionId, operation, parameters }) => {
+      const accessToken = await connections.getAccessToken(userId, connectionId);
+      return text({
+        connectionId,
+        operation,
+        result: await executeNotionQuery(accessToken, operation, parameters),
+      });
+    },
+  );
+
+  server.registerTool(
+    NOTION_TOOL_NAMES[5],
+    {
+      description:
+        `Run one allowlisted Notion write operation against one explicit workspace connection. Supported operations: ${MUTATION_OPERATIONS.join(", ")}. Pass endpoint parameters in the parameters object.`,
+      inputSchema: z.object({
+        connectionId: z.string().min(1),
+        operation: z.enum(MUTATION_OPERATIONS),
+        parameters: z.record(z.string(), z.unknown()).default({}),
+      }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
+    },
+    async ({ connectionId, operation, parameters }) => {
+      const accessToken = await connections.getAccessToken(userId, connectionId);
+      return text({
+        connectionId,
+        operation,
+        result: await executeNotionMutation(accessToken, operation, parameters),
       });
     },
   );

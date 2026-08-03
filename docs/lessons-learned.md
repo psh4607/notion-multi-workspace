@@ -35,11 +35,11 @@ Pointing the marketplace entry at the repository root copied development files a
 
 The installable bundle now lives in `plugin/`, and `.agents/plugins/marketplace.json` points at `./plugin`.
 
-## Read-only behavior needs explicit minimum capabilities
+## Capabilities must match the published tool surface
 
-Update, insert, comment, and user-profile capabilities were unnecessary for search and fetch.
+The first release needed content-read capability only. Adding user-invoked mutations means the Notion public integration, consent copy, privacy policy, Marketplace listing, and MCP annotations must all describe the same write surface.
 
-The public connection now enables content-read capability only. The integration does not request Notion user-profile or email access.
+The integration still avoids email-address access, but the user endpoints require the narrower “user information without email addresses” capability. Comment endpoints likewise require separate comment capabilities. Write operations are allowlisted and require an explicit connection ID so adding capability does not reintroduce cross-workspace ambiguity.
 
 ## `bot_id` identifies an authorization
 

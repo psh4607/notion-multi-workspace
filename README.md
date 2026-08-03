@@ -1,11 +1,13 @@
 # Notion Multi Workspace
 
-A distributable Codex plugin backed by one OAuth-protected remote MCP server. It connects any number of Notion workspaces while exposing only four tools:
+A distributable Codex plugin backed by one OAuth-protected remote MCP server. It connects any number of Notion workspaces while exposing only six tools:
 
 - `notion_connect_workspace`
 - `notion_list_workspaces`
 - `notion_search`
 - `notion_fetch`
+- `notion_query`
+- `notion_mutate`
 
 The number of tools is constant. Adding workspaces adds encrypted connection rows, not MCP servers or duplicate tools.
 
@@ -23,7 +25,9 @@ Codex
        └─ connection N → workspace N
 ```
 
-The MCP surface therefore stays at four tools regardless of how many workspaces are connected. Search fans out across the selected connections and labels every result with its source workspace.
+The MCP surface therefore stays at six tools regardless of how many workspaces are connected. Search fans out across selected connections; all other content operations require one explicit `connectionId`.
+
+`notion_query` exposes an allowlist of 21 public Notion read operations and `notion_mutate` exposes 21 write operations. This covers pages and Markdown, blocks, databases, data sources, users, comments, meeting notes, async tasks, views, and file-upload lifecycle operations without multiplying tools per workspace. See the [operation reference](./docs/operations.md).
 
 ## Install in Codex
 
@@ -52,7 +56,10 @@ Installers do **not** create integration tokens, use macOS Keychain, or maintain
 - Notion access and refresh tokens are encrypted with AES-256-GCM before D1 storage.
 - The encryption key and Notion client secret are Cloudflare Worker secrets.
 - Additional-workspace links are random, one-use states in KV with a 10-minute TTL.
-- The MCP surface is read-only. Search fans out; fetch requires one explicit connection ID.
+- Search is the only operation that can fan out. Fetch, query, and mutation require one explicit connection ID.
+- Write calls are user-invoked, single-workspace, allowlisted, and marked destructive for conservative client confirmation.
+- OAuth tokens are never returned in tool results or accepted as tool arguments.
+- Binary upload transfer is intentionally not accepted through the generic JSON mutation tool; create, inspect, and complete upload records are supported.
 
 ## Troubleshooting
 
@@ -67,6 +74,7 @@ Installers do **not** create integration tokens, use macOS Keychain, or maintain
 
 - [Contributing guide](./CONTRIBUTING.md)
 - [Self-hosting and publisher setup](./docs/self-hosting.md)
+- [Notion operation reference](./docs/operations.md)
 - [Architecture decisions and lessons learned](./docs/lessons-learned.md)
 
 Contributions are licensed under the [Apache License 2.0](./LICENSE). Please review the contributing and security guidelines before opening a pull request or reporting a vulnerability.
