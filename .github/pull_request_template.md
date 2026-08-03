@@ -17,6 +17,6 @@
 ## Checklist
 
 - [ ] I added or updated tests for behavior changes.
-- [ ] I ran `npm run check` locally.
+- [ ] I ran `npm run cf-typegen` and `npm run check` locally.
 - [ ] I updated documentation for user-visible changes.
 - [ ] I did not include credentials, tokens, or private Notion content.

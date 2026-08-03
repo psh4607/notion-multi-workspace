@@ -10,7 +10,7 @@
     "build": "esbuild src/server.js --bundle --platform=node --format=esm --target=node22 --outfile=dist/server.js --banner:js='#!/usr/bin/env node'",
     "build:remote": "wrangler deploy --dry-run --outdir dist/worker",
     "test": "node --test test/*.test.js && vitest run test/*.test.ts",
-    "typecheck": "npm run cf-typegen && tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "cf-typegen": "wrangler types",
     "plugin:set-url": "node scripts/set-plugin-url.mjs",
     "check": "npm test && npm run typecheck && npm run build && npm run build:remote"

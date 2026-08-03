@@ -22,6 +22,7 @@ git clone https://github.com/YOUR-USERNAME/notion-multi-workspace.git
 cd notion-multi-workspace
 git remote add upstream https://github.com/psh4607/notion-multi-workspace.git
 npm ci
+npm run cf-typegen
 npm run check
 ```
 
@@ -32,7 +33,7 @@ The automated test suite does not require real Notion tokens or access to a depl
 1. Synchronize your fork with `upstream/main`.
 2. Create a focused branch such as `feat/connection-labels`, `fix/oauth-state`, or `docs/self-hosting`.
 3. Add or update tests for behavior changes.
-4. Run `npm run check`.
+4. Run `npm run cf-typegen` and `npm run check`.
 5. Open a pull request against `psh4607/notion-multi-workspace:main`.
 
 Keep pull requests small enough to review independently. Explain the user-facing impact and call out changes to OAuth, token storage, permissions, or Cloudflare resources explicitly.
@@ -41,7 +42,7 @@ Keep pull requests small enough to review independently. Explain the user-facing
 
 - The change has a clear purpose and no unrelated edits.
 - Tests cover new or changed behavior.
-- `npm run check` passes locally.
+- `npm run cf-typegen` and `npm run check` pass locally.
 - Documentation reflects user-visible changes.
 - No secrets or private Notion content are included.
 
