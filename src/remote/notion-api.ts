@@ -64,6 +64,16 @@ function idPath(prefix: string, key: string, suffix = ""): OperationSpec["path"]
     `${prefix}/${encodeURIComponent(requiredString(parameters, key))}${suffix}`;
 }
 
+function twoIdPath(
+  prefix: string,
+  firstKey: string,
+  middle: string,
+  secondKey: string,
+): OperationSpec["path"] {
+  return (parameters) =>
+    `${prefix}/${encodeURIComponent(requiredString(parameters, firstKey))}${middle}/${encodeURIComponent(requiredString(parameters, secondKey))}`;
+}
+
 const QUERY_SPECS: Record<NotionQueryOperation, OperationSpec> = {
   retrieve_page: {
     method: "GET",
@@ -78,8 +88,7 @@ const QUERY_SPECS: Record<NotionQueryOperation, OperationSpec> = {
   retrieve_page_property: {
     method: "GET",
     pathKeys: ["page_id", "property_id"],
-    path: (parameters) =>
-      `/pages/${encodeURIComponent(requiredString(parameters, "page_id"))}/properties/${encodeURIComponent(requiredString(parameters, "property_id"))}`,
+    path: twoIdPath("/pages", "page_id", "/properties", "property_id"),
   },
   retrieve_block: {
     method: "GET",
@@ -144,8 +153,7 @@ const QUERY_SPECS: Record<NotionQueryOperation, OperationSpec> = {
   get_view_query_results: {
     method: "GET",
     pathKeys: ["view_id", "query_id"],
-    path: (parameters) =>
-      `/views/${encodeURIComponent(requiredString(parameters, "view_id"))}/queries/${encodeURIComponent(requiredString(parameters, "query_id"))}`,
+    path: twoIdPath("/views", "view_id", "/queries", "query_id"),
   },
   list_file_uploads: {
     method: "GET",
@@ -241,8 +249,7 @@ const MUTATION_SPECS: Record<NotionMutationOperation, OperationSpec> = {
   delete_view_query: {
     method: "DELETE",
     pathKeys: ["view_id", "query_id"],
-    path: (parameters) =>
-      `/views/${encodeURIComponent(requiredString(parameters, "view_id"))}/queries/${encodeURIComponent(requiredString(parameters, "query_id"))}`,
+    path: twoIdPath("/views", "view_id", "/queries", "query_id"),
   },
   create_file_upload: {
     method: "POST",
