@@ -34,4 +34,4 @@ Material changes to these terms will be published in this repository with a revi
 
 ## Contact
 
-Use the support channel listed on the Marketplace listing or repository for questions about these terms.
+Email [psh30095@gmail.com](mailto:psh30095@gmail.com) for questions about these terms.

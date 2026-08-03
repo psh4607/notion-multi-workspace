@@ -31,7 +31,7 @@ The service sends requests to Notion on the user's behalf and uses Cloudflare Wo
 
 ## Retention and deletion
 
-Connection records and encrypted tokens are retained while a connection remains active or while needed to operate and secure the service. A user may revoke the connection from Notion. For deletion or privacy requests, contact the developer through the support channel listed on the Marketplace listing or repository. Identity or connection ownership may need to be verified before deletion.
+Connection records and encrypted tokens are retained while a connection remains active or while needed to operate and secure the service. A user may revoke the connection from Notion. For deletion or privacy requests, contact the developer at [psh30095@gmail.com](mailto:psh30095@gmail.com). Identity or connection ownership may need to be verified before deletion.
 
 ## Security
 

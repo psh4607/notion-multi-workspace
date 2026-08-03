@@ -9,6 +9,22 @@ A distributable Codex plugin backed by one OAuth-protected remote MCP server. It
 
 The number of tools is constant. Adding workspaces adds encrypted connection rows, not MCP servers or duplicate tools.
 
+## Why one MCP instead of one MCP per workspace?
+
+A separate MCP server for every workspace multiplies the exposed tool surface. With `N` workspaces and `M` Notion tools, the client can end up seeing roughly `N × M` tools. That increases tool-selection ambiguity, configuration work, and the chance of querying the wrong workspace.
+
+This plugin keeps one remote MCP server and stores workspace authorizations as data:
+
+```text
+Codex
+  └─ one Notion Multi Workspace MCP
+       ├─ connection A → workspace A
+       ├─ connection B → workspace B
+       └─ connection N → workspace N
+```
+
+The MCP surface therefore stays at four tools regardless of how many workspaces are connected. Search fans out across the selected connections and labels every result with its source workspace.
+
 ## Install in Codex
 
 Add this repository as a Codex marketplace, then install the plugin:
@@ -101,9 +117,79 @@ npm run check
 
 The old stdio/Keychain implementation remains in `src/server.js` as a migration reference, but the plugin manifest now targets the remote Worker.
 
+## Problems we hit and what fixed them
+
+### Every installer had to create a Notion integration token
+
+The first prototype loaded one token per workspace from macOS Keychain and `workspaces.json`. That works for one developer, but it is not a distributable plugin: every installer would need a Notion developer account, create integrations, copy tokens, and maintain local configuration.
+
+**Fix:** the publisher owns one Notion public integration. Installers authorize each workspace through OAuth and never handle integration credentials.
+
+### Multiple workspaces multiplied MCP tools
+
+Registering one MCP instance per workspace duplicated the same Notion tools for every connection. Tool count and configuration both grew linearly with the number of workspaces.
+
+**Fix:** use one aggregator MCP with a fixed tool set. Workspace connections are encrypted database rows, and tool inputs select or fan out across those rows.
+
+### There are two separate OAuth flows
+
+It is easy to treat authentication as one flow, but this service has two trust boundaries:
+
+1. Codex authenticates to the remote MCP using OAuth 2.1 with PKCE.
+2. The remote MCP authorizes access to each Notion workspace using Notion OAuth.
+
+Mixing the two callback states causes expired-state errors or sends the user back to the wrong client.
+
+**Fix:** keep separate endpoints and state records. MCP authorization completes the Codex session; Notion authorization creates or adds a workspace connection.
+
+### The Marketplace said the public connection did not exist
+
+The Notion connection was created under one Notion account, while the Marketplace Creator dashboard was opened under another signed-in account. The integration ID was valid, but the second account did not own it.
+
+**Fix:** switch to the Notion account that owns the public connection before opening the Marketplace listing URL. A workspace being visible as a guest is not the same as owning its developer connection.
+
+### Installing the plugin copied the whole Worker project
+
+Pointing the marketplace entry at the repository root caused development files and potentially `node_modules` to be copied into the Codex plugin cache.
+
+**Fix:** keep the installable bundle in `plugin/` and set the marketplace source to `./plugin`. Worker source, migrations, tests, and publisher dependencies remain outside the installed plugin.
+
+### Read-only behavior still requested broad Notion permissions
+
+Default or experimental capability settings can accidentally leave update, insert, comment, or user-profile access enabled even when the MCP only searches and fetches content.
+
+**Fix:** enable only Notion content read capability and expose only read operations. The integration does not request Notion user-profile or email access.
+
+### One workspace can be authorized more than once
+
+Using only `workspace_id` as a unique key loses information when the same workspace is authorized again by a different Notion bot installation.
+
+**Fix:** scope records by the MCP user and Notion `bot_id`. The workspace ID remains metadata; the bot ID identifies the authorization.
+
+### A public Notion connection and a Marketplace listing are different releases
+
+The OAuth connection can work for users before it appears in Notion Marketplace. Likewise, publishing this Git repository makes the Codex plugin installable but does not automatically submit the Notion listing.
+
+**Fix:** treat them as two release tracks:
+
+- Publish the Codex Git marketplace and verify installation from the remote repository.
+- Create a separate Notion Marketplace listing with its icon, gallery image, install URL, privacy policy, terms, and review submission.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Resolution |
+| --- | --- | --- |
+| Marketplace says the connection cannot be found | Creator dashboard is using a different Notion account | Switch to the account that owns the public developer connection and reload the listing form |
+| Plugin installs but tools are not visible | Codex has not reloaded the new plugin | Restart Codex, then confirm the plugin is enabled |
+| First OAuth succeeds but another workspace is missing | The additional one-time URL expired or the wrong Notion workspace was selected | Run `notion_connect_workspace` again and complete the new URL within 10 minutes |
+| Search returns no pages from a connected workspace | The integration was not granted the relevant pages | Reopen the connection in Notion and grant the required pages; the connector only sees authorized content |
+| Forked deployment still calls the hosted public Worker | `plugin/.mcp.json` still contains the default URL | Run `npm run plugin:set-url -- https://your-worker.example/mcp` before publishing the fork |
+| Plugin cache is unexpectedly large | Marketplace source points at the repository root | Keep `.agents/plugins/marketplace.json` pointed at `./plugin` |
+| Notion OAuth callback reports expired state | A one-time link was reused or took longer than 10 minutes | Start the authorization flow again; states are intentionally single-use |
+
 ## Service documents
 
 - [Privacy Policy](./PRIVACY.md)
 - [Terms of Use](./TERMS.md)
 
-For bugs and support requests, use this repository's GitHub Issues. Do not include Notion page content, OAuth tokens, or other secrets in an issue.
+For bugs and support requests, use this repository's GitHub Issues or email [psh30095@gmail.com](mailto:psh30095@gmail.com). Do not include Notion page content, OAuth tokens, or other secrets in a public issue.
