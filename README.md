@@ -185,6 +185,12 @@ The draft form initially looked valid, but final submission revealed additional 
 
 **Fix:** use a neutral listing name (`Multi Workspace Search`), choose a globally unique slug, and complete the Creator profile before expecting the draft to submit. These Marketplace-facing names do not change the Codex plugin ID or its installation command.
 
+### The listing icon appeared to upload but disappeared after reload
+
+Uploading an image only from the Marketplace listing form showed a preview, but the icon disappeared after reloading the draft. Final submission then returned only a generic publishing error.
+
+**Fix:** open the public connection in the Notion developer portal and upload its persistent display icon from **Configuration → Display information → Edit**. After the connection itself showed the image instead of its initial letter, the Marketplace draft inherited the icon and submission succeeded.
+
 ## Troubleshooting
 
 | Symptom | Likely cause | Resolution |
@@ -193,6 +199,8 @@ The draft form initially looked valid, but final submission revealed additional 
 | Submission shows `Name 필드는 {word}...` | The listing name contains a reserved brand word such as `Notion` | Use a neutral Marketplace listing name; the plugin package ID can remain unchanged |
 | Submission says the connection slug is already used | Marketplace slugs are globally unique and the collision was checked late | Choose a more specific slug, such as one including the product or client name |
 | Submission asks for more profile information | The Marketplace Creator profile is separate from the developer account | Create the Creator profile with a display name, unique handle, and short bio |
+| Uploaded icon disappears after reloading the draft | Only the listing preview changed; the public connection still has its letter icon | Upload the display icon on the public connection in the developer portal, then reload the listing |
+| Submission returns only a generic publishing error | A required server-side value, commonly the persistent connection icon, is still missing | Reopen the public connection and confirm its display icon, neutral name, public scope, and read-only capability before retrying |
 | Plugin installs but tools are not visible | Codex has not reloaded the new plugin | Restart Codex, then confirm the plugin is enabled |
 | First OAuth succeeds but another workspace is missing | The additional one-time URL expired or the wrong Notion workspace was selected | Run `notion_connect_workspace` again and complete the new URL within 10 minutes |
 | Search returns no pages from a connected workspace | The integration was not granted the relevant pages | Reopen the connection in Notion and grant the required pages; the connector only sees authorized content |
