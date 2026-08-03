@@ -175,11 +175,24 @@ The OAuth connection can work for users before it appears in Notion Marketplace.
 - Publish the Codex Git marketplace and verify installation from the remote repository.
 - Create a separate Notion Marketplace listing with its icon, gallery image, install URL, privacy policy, terms, and review submission.
 
+### Marketplace validation errors appeared only at submission time
+
+The draft form initially looked valid, but final submission revealed additional server-side constraints one at a time:
+
+- A listing name containing `Notion` was rejected by the brand-word filter. The UI rendered the incomplete message `Name 필드는 {word} 단어를 포함할 수 없습니다.` instead of naming the forbidden word.
+- The initially chosen public URL slug was already reserved, but the duplicate-slug error did not appear until submission.
+- A separate Marketplace Creator profile had to be created even though the Notion developer account and public connection already existed.
+
+**Fix:** use a neutral listing name (`Multi Workspace Search`), choose a globally unique slug, and complete the Creator profile before expecting the draft to submit. These Marketplace-facing names do not change the Codex plugin ID or its installation command.
+
 ## Troubleshooting
 
 | Symptom | Likely cause | Resolution |
 | --- | --- | --- |
 | Marketplace says the connection cannot be found | Creator dashboard is using a different Notion account | Switch to the account that owns the public developer connection and reload the listing form |
+| Submission shows `Name 필드는 {word}...` | The listing name contains a reserved brand word such as `Notion` | Use a neutral Marketplace listing name; the plugin package ID can remain unchanged |
+| Submission says the connection slug is already used | Marketplace slugs are globally unique and the collision was checked late | Choose a more specific slug, such as one including the product or client name |
+| Submission asks for more profile information | The Marketplace Creator profile is separate from the developer account | Create the Creator profile with a display name, unique handle, and short bio |
 | Plugin installs but tools are not visible | Codex has not reloaded the new plugin | Restart Codex, then confirm the plugin is enabled |
 | First OAuth succeeds but another workspace is missing | The additional one-time URL expired or the wrong Notion workspace was selected | Run `notion_connect_workspace` again and complete the new URL within 10 minutes |
 | Search returns no pages from a connected workspace | The integration was not granted the relevant pages | Reopen the connection in Notion and grant the required pages; the connector only sees authorized content |
