@@ -1,0 +1,12 @@
+{
+  "workspaces": [
+    {
+      "alias": "dalpha",
+      "keychainAccount": "dalpha"
+    },
+    {
+      "alias": "personal",
+      "keychainAccount": "personal"
+    }
+  ]
+}

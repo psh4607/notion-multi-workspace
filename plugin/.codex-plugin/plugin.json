@@ -1,0 +1,23 @@
+{
+  "name": "notion-multi-workspace",
+  "version": "0.2.1",
+  "description": "Connect and search any number of Notion workspaces through one fixed remote MCP tool set.",
+  "author": {
+    "name": "Seongho"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Notion Multi Workspace",
+    "shortDescription": "Use multiple Notion workspaces through one MCP.",
+    "longDescription": "Connect any number of Notion workspaces through OAuth while keeping a fixed set of connect, list, search, and fetch tools. End users never copy integration tokens.",
+    "developerName": "Seongho",
+    "category": "Productivity",
+    "capabilities": ["Read"],
+    "defaultPrompt": [
+      "List my connected Notion workspaces.",
+      "Connect another Notion workspace.",
+      "Search all connected Notion workspaces."
+    ]
+  },
+  "mcpServers": "./.mcp.json"
+}

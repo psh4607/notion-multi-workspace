@@ -1,0 +1,20 @@
+{
+  "name": "notion-multi-workspace",
+  "interface": {
+    "displayName": "Notion Multi Workspace"
+  },
+  "plugins": [
+    {
+      "name": "notion-multi-workspace",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

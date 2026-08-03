@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "notion-multi-workspace": {
+      "url": "https://notion-multi-workspace.pst200.workers.dev/mcp",
+      "oauth_resource": "https://notion-multi-workspace.pst200.workers.dev/mcp"
+    }
+  }
+}
