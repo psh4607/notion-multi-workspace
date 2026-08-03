@@ -65,8 +65,11 @@ Installers do **not** create integration tokens, use macOS Keychain, or maintain
 
 ## Development and self-hosting
 
+- [Contributing guide](./CONTRIBUTING.md)
 - [Self-hosting and publisher setup](./docs/self-hosting.md)
 - [Architecture decisions and lessons learned](./docs/lessons-learned.md)
+
+Contributions are licensed under the [Apache License 2.0](./LICENSE). Please review the contributing and security guidelines before opening a pull request or reporting a vulnerability.
 
 ## Service documents
 
