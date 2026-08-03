@@ -1,6 +1,3 @@
-# Default code owner
-* @psh4607
-
 # Authentication, secrets, deployment, and CI boundaries
 /src/remote/oauth-flow.ts @psh4607
 /src/remote/token-vault.ts @psh4607
