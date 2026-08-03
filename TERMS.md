@@ -6,7 +6,7 @@ These terms govern use of the hosted Notion Multi Workspace connector. By connec
 
 ## Service
 
-The service provides a read-only bridge between Codex and Notion workspaces that a user explicitly authorizes. You are responsible for selecting the correct workspaces and pages in Notion and for complying with your organization's policies.
+The service provides a bridge between Codex and Notion workspaces that a user explicitly authorizes. It can read content and perform user-requested changes through an allowlisted tool. You are responsible for confirming the target workspace and content, reviewing destructive actions, and complying with your organization's policies.
 
 ## Acceptable use
 
