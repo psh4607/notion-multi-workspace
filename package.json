@@ -16,18 +16,18 @@
     "check": "npm test && npm run typecheck && npm run build && npm run build:remote"
   },
   "dependencies": {
-    "@cloudflare/workers-oauth-provider": "^0.8.3",
+    "@cloudflare/workers-oauth-provider": "^0.10.3",
     "@modelcontextprotocol/sdk": "1.30.0",
     "@modelcontextprotocol/server": "^2.0.0",
-    "@notionhq/client": "5.23.3",
-    "agents": "^0.20.1",
-    "zod": "4.4.3"
+    "@notionhq/client": "5.26.0",
+    "agents": "^0.22.0",
+    "zod": "4.5.4"
   },
   "devDependencies": {
-    "@types/node": "^26.1.2",
-    "esbuild": "0.28.1",
+    "@types/node": "^26.4.1",
+    "esbuild": "0.28.2",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.10",
-    "wrangler": "^4.118.0"
+    "vitest": "^5.0.0",
+    "wrangler": "^4.129.0"
   }
 }
